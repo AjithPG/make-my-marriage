@@ -1,0 +1,41 @@
+@reference "../../../app/globals.css";
+
+/* Overrides the shadcn DialogContent: rounder, roomier, and it scrolls when
+   the screen is short (390px phones, 200% zoom) instead of cutting off. */
+.content {
+  @apply max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-lg sm:p-8;
+}
+
+.header {
+  @apply gap-2 pr-8 text-left;
+}
+
+.title {
+  @apply font-serif text-2xl font-normal tracking-tight text-foreground;
+}
+
+.description {
+  @apply text-base text-muted-foreground;
+}
+
+/* Announced, not shown: the updated card is the visible feedback. */
+.liveRegion {
+  @apply sr-only;
+}
+
+/* Overrides the shadcn Button: tall wine pill. */
+.editTrigger {
+  @apply h-12 rounded-full px-8 text-base font-semibold shadow-md shadow-primary/20 hover:bg-primary-hover max-md:w-full;
+}
+
+.editIcon {
+  @apply size-5;
+}
+
+.locationTrigger {
+  @apply mt-1 inline-flex items-center gap-1.5 rounded-md text-base font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+}
+
+.locationIcon {
+  @apply size-5 shrink-0;
+}

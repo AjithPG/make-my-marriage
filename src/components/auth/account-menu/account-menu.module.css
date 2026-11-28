@@ -1,0 +1,26 @@
+@reference "../../../app/globals.css";
+
+.accountMenu {
+  @apply md:hidden;
+}
+
+.toggle {
+  @apply flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+}
+
+.toggleIcon {
+  @apply size-6;
+}
+
+/* Positioned against the sticky header. */
+.panel {
+  @apply absolute inset-x-0 top-full flex flex-col gap-1 border-b border-border bg-background px-5 pt-5 pb-6 shadow-lg;
+}
+
+.name {
+  @apply text-base font-semibold break-words text-foreground;
+}
+
+.email {
+  @apply mb-4 text-base break-all text-muted-foreground;
+}

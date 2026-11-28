@@ -6,7 +6,12 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import styles from "./logout-button.module.css";
 
-export function LogoutButton() {
+type LogoutButtonProps = {
+  /** Adjusts the filled wine pill, e.g. a compact size in the header. */
+  className?: string;
+};
+
+export function LogoutButton({ className }: LogoutButtonProps) {
   const t = useTranslations("Auth");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -33,10 +38,9 @@ export function LogoutButton() {
     <div className={styles.wrapper}>
       <Button
         type="button"
-        variant="outline"
         disabled={pending}
         onClick={logOut}
-        className={styles.button}
+        className={className ?? styles.button}
       >
         <LogOut aria-hidden="true" className={styles.icon} />
         {pending ? t("welcome.loggingOut") : t("welcome.logOut")}

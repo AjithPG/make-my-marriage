@@ -4,13 +4,15 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { WelcomeShell } from "@/components/auth/welcome-shell/welcome-shell";
+import { EditWeddingDialog } from "@/components/onboarding/edit-wedding-dialog/edit-wedding-dialog";
 import {
-  WelcomeCard,
-  WelcomeCardSkeleton,
-} from "@/components/auth/welcome-card/welcome-card";
-import { WeddingCard } from "@/components/onboarding/wedding-card/wedding-card";
+  WeddingCard,
+  WeddingCardSkeleton,
+} from "@/components/onboarding/wedding-card/wedding-card";
 import { getSession } from "@/modules/auth/session";
+import { daysUntilWedding } from "@/modules/weddings/countdown";
 import { getMyWedding } from "@/modules/weddings/get-my-wedding";
+import { weddingDateBounds } from "@/modules/weddings/weddings.schemas";
 import { appEnv } from "@/server/env";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,16 +25,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function WelcomePage() {
   return (
     <WelcomeShell>
-      <Suspense fallback={<WelcomeCardSkeleton />}>
-        <CurrentUser />
+      <Suspense fallback={<WeddingCardSkeleton />}>
+        <WeddingPreview />
       </Suspense>
     </WelcomeShell>
   );
 }
 
-async function CurrentUser() {
-  // getSession() compares the session's expiry with the current time;
-  // connection() keeps that out of prerendering (it runs per request only).
+async function WeddingPreview() {
+  // getSession() and the countdown use the current time; connection() keeps
+  // them out of prerendering (they run per request only).
   await connection();
   const session = await getSession();
   if (!session) redirect("/login");
@@ -41,16 +43,32 @@ async function CurrentUser() {
   const wedding = await getMyWedding(session.user.id);
   if (!wedding) redirect("/onboarding");
 
+  // FEAT-004: today in India, computed on every request (no client clock).
+  const now = new Date();
+  const { min, max } = weddingDateBounds(now);
+  const weddingDate = wedding.weddingDate.toISOString().slice(0, 10);
+
   return (
-    <WelcomeCard name={session.user.name} email={session.user.email}>
+    <EditWeddingDialog
+      weddingId={wedding.id}
+      initialValues={{
+        brideName: wedding.brideName,
+        groomName: wedding.groomName,
+        weddingDate,
+        city: wedding.city ?? "",
+      }}
+      minDate={min}
+      maxDate={max}
+    >
       <WeddingCard
         brideName={wedding.brideName}
         groomName={wedding.groomName}
         weddingDate={wedding.weddingDate}
         city={wedding.city}
+        daysToGo={daysUntilWedding(wedding.weddingDate, now)}
         slug={wedding.slug}
         siteHost={new URL(appEnv().APP_URL).host}
       />
-    </WelcomeCard>
+    </EditWeddingDialog>
   );
 }

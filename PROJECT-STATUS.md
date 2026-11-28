@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 22 Nov 2026 · Branch: `dev`_
+_Last updated: 28 Nov 2026 · Branch: `dev`_
 
 ## Features
 
@@ -9,6 +9,38 @@ _Last updated: 22 Nov 2026 · Branch: `dev`_
 | 1   | Landing page       | —                                                                                  | ✅ Done (leftovers in Auth Step 0)                               |
 | 2   | Authentication     | [plan/authentication.md](plan/authentication.md)                                   | 🔄 Sign-up, login, `/welcome`, logout built — next: forgot/reset |
 | 3   | Wedding onboarding | [features/FEAT-003-wedding-onboarding.md](features/FEAT-003-wedding-onboarding.md) | 🔄 In progress                                                   |
+| 4   | Welcome preview    | [features/FEAT-004-welcome-preview.md](features/FEAT-004-welcome-preview.md)       | 🔄 QA approved 29 Nov — review open (🟡1, 🟡2)                               |
+
+---
+
+## 4. Welcome preview
+
+_Goal: `/welcome` shows a preview of the wedding (title, date, city, days to go) and the details can be edited in a dialog. Plan: [FEAT-004](features/FEAT-004-welcome-preview.md)_
+
+### Develop
+
+- ✅ D1 `FORBIDDEN` (403) error code
+- ✅ D2 `updateWeddingSchema` + `weddingIdParamsSchema`
+- ✅ D3 `updateWedding()` (membership check, `$set` / `$unset`)
+- ✅ D4 `PATCH /api/weddings/[weddingId]`
+- ✅ D5 `daysUntilWedding()`
+- ✅ D6 shadcn `dialog`; `WeddingForm` edit mode
+- ✅ D7 `edit-wedding-dialog`; `wedding-card` preview; strings
+- ✅ D8a Header: `welcome-shell`, `account-menu`, Log out pill; remove `welcome-card`
+- ✅ D8 `/welcome` wiring
+- ✅ D9 Typecheck + build pass
+
+### QA
+
+- ✅ Q1 Browser: preview content + countdown cases
+- ✅ Q2 Edit, save, card updates; slug unchanged
+- ✅ Q3 Clear city → Add wedding location
+- ✅ Q4 Unchanged save → no request
+- ✅ Q5 `curl`: validation 400s
+- ✅ Q6 `curl`: 401 / 403 / 400 bad id
+- ✅ Q7 Accessibility
+- ✅ Q9 Header desktop + mobile menu
+- ✅ Q8 Compare with Stitch snapshots
 
 ---
 

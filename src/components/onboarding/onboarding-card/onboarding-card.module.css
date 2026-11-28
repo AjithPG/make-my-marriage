@@ -1,7 +1,7 @@
 @reference "../../../app/globals.css";
 
 .card {
-  @apply flex min-h-96 flex-col gap-7 rounded-3xl border border-border bg-background p-6 shadow-sm sm:p-10;
+  @apply flex min-h-96 w-full max-w-120 flex-col gap-7 rounded-3xl border border-border bg-background p-6 shadow-sm sm:p-10;
 }
 
 .intro {

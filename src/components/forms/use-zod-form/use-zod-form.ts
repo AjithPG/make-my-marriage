@@ -16,12 +16,20 @@ export type FieldErrors<F extends string, K extends string = string> = Partial<
  * - Keeps the first error per field (a key into `Auth.errors`).
  * - On errors, moves focus to the first invalid field in form order.
  * - `showErrors()` puts server errors (e.g. `emailTaken`) under their fields.
+ * - `options.pick` chooses which values are checked (e.g. only the changed
+ *   fields of an edit form); fields it leaves out are not validated.
  */
 export function useZodForm<
   S extends z.ZodObject,
   F extends string,
   K extends string = string,
->(schema: S, fields: readonly F[]) {
+>(
+  schema: S,
+  fields: readonly F[],
+  options: {
+    pick?: (values: Record<F, string>) => Partial<Record<F, string>>;
+  } = {},
+) {
   const [errors, setErrors] = useState<FieldErrors<F, K>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -29,8 +37,10 @@ export function useZodForm<
     const data = new FormData(form);
     const values = Object.fromEntries(
       fields.map((field) => [field, String(data.get(field) ?? "")]),
+    ) as Record<F, string>;
+    const result = schema.safeParse(
+      options.pick ? options.pick(values) : values,
     );
-    const result = schema.safeParse(values);
     if (result.success) {
       return { data: result.data, errors: {} as FieldErrors<F, K> };
     }

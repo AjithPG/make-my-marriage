@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Types } from "mongoose";
 import { readSessionToken } from "@/server/auth/cookie";
 import { createToken, hashToken } from "@/server/auth/token";
@@ -36,8 +37,12 @@ export type CurrentUser = { id: string; name: string; email: string };
  * For server pages (API Design §6): the logged-in user from the mm_session
  * cookie, or null. Uses cookies() and the current time, so call it inside
  * <Suspense> after `await connection()`.
+ * Wrapped in React `cache()`: the header and the page body both ask for the
+ * session, and this makes it one database lookup per request.
  */
-export async function getSession(): Promise<{ user: CurrentUser } | null> {
+export const getSession = cache(async function getSession(): Promise<{
+  user: CurrentUser;
+} | null> {
   const token = await readSessionToken();
   if (!token) return null;
 
@@ -58,4 +63,4 @@ export async function getSession(): Promise<{ user: CurrentUser } | null> {
   return {
     user: { id: user._id.toString(), name: user.name, email: user.email },
   };
-}
+});

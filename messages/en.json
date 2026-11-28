@@ -294,14 +294,11 @@
     },
     "welcome": {
       "metaTitle": "Welcome — Make My Marriage",
-      "title": "Welcome, {name}",
-      "subtitle": "You're logged in.",
-      "nameLabel": "Name",
-      "emailLabel": "Email",
-      "comingSoon": "Your wedding dashboard is coming soon.",
+      "signedInAs": "Signed in as {name}",
+      "accountMenu": "Account",
+      "openAccountMenu": "Open account menu",
       "logOut": "Log out",
-      "loggingOut": "Logging out…",
-      "loading": "Loading your account…"
+      "loggingOut": "Logging out…"
     }
   },
   "Onboarding": {
@@ -336,13 +333,30 @@
       "generic": "Something went wrong. Please try again."
     },
     "card": {
-      "title": "Your wedding",
-      "couple": "Couple",
+      "label": "Your wedding",
+      "title": "{bride} & {groom}'s Wedding",
       "coupleNames": "{bride} & {groom}",
+      "monogram": "{bride} & {groom}",
       "date": "Wedding date",
-      "city": "City",
-      "website": "Website address",
-      "websiteNote": "Your website isn't live yet. You can change this address later."
+      "city": "Venue & location",
+      "addLocation": "Add wedding location",
+      "countdown": "Wedding countdown",
+      "daysToGo": "{days, plural, one {# day to go} other {# days to go}}",
+      "daysToGoUnit": "{days, plural, one {day to go} other {days to go}}",
+      "today": "Today is the day!",
+      "edit": "Edit wedding details",
+      "website": "Website address:",
+      "websiteNote": "Your website isn't live yet. You can change this address later.",
+      "loading": "Loading your wedding…"
+    },
+    "edit": {
+      "title": "Edit wedding details",
+      "description": "Fix a name, move the date or add where the wedding takes place.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "saved": "Wedding details saved"
     }
   }
 }

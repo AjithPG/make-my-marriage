@@ -18,21 +18,33 @@ export type MyWedding = {
 
 /**
  * For server pages: the user's wedding, or null. V1 allows one wedding per
- * account (FEAT-003), so the first membership is the only one.
+ * account (FEAT-003), but a membership can outlive its wedding (a wedding
+ * removed by hand, or one being deleted). So all the user's memberships are
+ * read and the oldest one whose wedding still exists wins; otherwise a stale
+ * membership would hide a real wedding and /welcome would loop back to
+ * /onboarding (FEAT-004 QA F2).
  */
 export async function getMyWedding(userId: string): Promise<MyWedding | null> {
   await connectDb();
-  const membership = await MembershipModel.findOne(
+  const memberships = await MembershipModel.find(
     { userId: new Types.ObjectId(userId) },
     { weddingId: 1, role: 1 },
   ).lean();
-  if (!membership) return null;
+  if (memberships.length === 0) return null;
 
   const wedding = await WeddingModel.findOne(
-    { _id: membership.weddingId, status: { $ne: "deleting" } },
+    {
+      _id: { $in: memberships.map((membership) => membership.weddingId) },
+      status: { $ne: "deleting" },
+    },
     { slug: 1, brideName: 1, groomName: 1, weddingDate: 1, city: 1 },
-  ).lean();
+  )
+    .sort({ _id: 1 })
+    .lean();
   if (!wedding) return null;
+
+  const membership = memberships.find((m) => m.weddingId.equals(wedding._id));
+  if (!membership) return null;
 
   return {
     id: wedding._id.toString(),

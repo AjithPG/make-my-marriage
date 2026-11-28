@@ -7,6 +7,8 @@ export const ERROR_STATUS = {
   UNAUTHENTICATED: 401,
   INVALID_CREDENTIALS: 401,
   CSRF_ORIGIN_MISMATCH: 403,
+  /** FEAT-004: not a member of that wedding (or it doesn't exist — never say which). */
+  FORBIDDEN: 403,
   EMAIL_TAKEN: 409,
   /** FEAT-003: one wedding per account in V1. */
   WEDDING_EXISTS: 409,

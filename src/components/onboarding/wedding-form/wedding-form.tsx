@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CircleAlert } from "lucide-react";
+import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/forms/form-field/form-field";
 import {
@@ -14,13 +15,16 @@ import {
   COUPLE_NAME_MAX,
   WEDDING_CITY_MAX,
   createWeddingSchema,
-  type CreateWeddingInput,
+  updateWeddingFieldsSchema,
   type WeddingErrorKey,
 } from "@/modules/weddings/weddings.schemas";
 import styles from "./wedding-form.module.css";
 
 const FIELDS = ["brideName", "groomName", "weddingDate", "city"] as const;
-type Field = (typeof FIELDS)[number];
+export type WeddingField = (typeof FIELDS)[number];
+
+/** The form's values as typed; `weddingDate` is `YYYY-MM-DD`, `city` may be "". */
+export type WeddingFormValues = Record<WeddingField, string>;
 
 type ApiError = {
   error?: {
@@ -29,20 +33,58 @@ type ApiError = {
   };
 };
 
-type WeddingFormProps = {
+type CommonProps = {
   /** Allowed date range as `YYYY-MM-DD`, from `weddingDateBounds()` on the server. */
   minDate: string;
   maxDate: string;
 };
 
-export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
+type CreateProps = CommonProps & { mode?: "create" };
+
+type EditProps = CommonProps & {
+  mode: "edit";
+  weddingId: string;
+  /** Pre-filled values; only fields that differ from these are sent. */
+  initialValues: WeddingFormValues;
+  /** `changed` is false when nothing was edited (no request was sent). */
+  onSaved: (changed: boolean) => void;
+  onCancel: () => void;
+};
+
+type WeddingFormProps = CreateProps | EditProps;
+
+/**
+ * FEAT-003 create (`POST /api/weddings`, then /welcome) and FEAT-004 edit
+ * (`PATCH /api/weddings/:id` with only the changed fields, then `onSaved`).
+ * Same fields, rules, errors and focus behaviour in both modes.
+ */
+export function WeddingForm(props: WeddingFormProps) {
+  const { minDate, maxDate } = props;
+  const edit = props.mode === "edit" ? props : null;
   const t = useTranslations("Onboarding");
   const router = useRouter();
+
+  /** Edit mode: the fields whose (trimmed) value differs from the initial one. */
+  function pickChanged(values: WeddingFormValues) {
+    const changed: Partial<WeddingFormValues> = {};
+    if (!edit) return values;
+    for (const field of FIELDS) {
+      const value = values[field].trim();
+      if (value !== edit.initialValues[field].trim()) changed[field] = value;
+    }
+    return changed;
+  }
+
+  // Edit mode checks only the changed fields: a wedding whose date has passed
+  // can still change its city (FEAT-004 AC-8).
+  const schema: z.ZodObject = edit
+    ? updateWeddingFieldsSchema
+    : createWeddingSchema;
   const { errors, handleSubmit, handleChange, showErrors } = useZodForm<
-    typeof createWeddingSchema,
-    Field,
+    z.ZodObject,
+    WeddingField,
     WeddingErrorKey
-  >(createWeddingSchema, FIELDS);
+  >(schema, FIELDS, edit ? { pick: pickChanged } : {});
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const formErrorRef = useRef<HTMLParagraphElement>(null);
@@ -66,25 +108,52 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
     };
   }, []);
 
-  const errorFor = (field: Field) => {
+  const errorFor = (field: WeddingField) => {
     const key = errors[field];
     return key ? t(`errors.${key}`) : undefined;
   };
 
-  async function submit(data: CreateWeddingInput, form: HTMLFormElement) {
+  function readValues(form: HTMLFormElement): WeddingFormValues {
+    const data = new FormData(form);
+    const value = (field: WeddingField) => String(data.get(field) ?? "");
+    return {
+      brideName: value("brideName"),
+      groomName: value("groomName"),
+      weddingDate: value("weddingDate"),
+      city: value("city"),
+    };
+  }
+
+  async function submit(data: Record<string, unknown>, form: HTMLFormElement) {
+    // Edit: send only what changed, e.g. { "city": "Thrissur" } or { "city": "" }.
+    const payload = edit ? pickChanged(readValues(form)) : data;
+    if (edit && Object.keys(payload).length === 0) {
+      edit.onSaved(false); // nothing changed → no request (AC-7)
+      return;
+    }
+
     setPending(true);
     setFormError(null);
 
     let response: Response;
     try {
-      response = await fetch("/api/weddings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
+      response = await fetch(
+        edit ? `/api/weddings/${edit.weddingId}` : "/api/weddings",
+        {
+          method: edit ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
     } catch {
       setFormError(t("errors.generic"));
       setPending(false);
+      return;
+    }
+
+    if (edit && response.ok) {
+      setPending(false);
+      edit.onSaved(true);
       return;
     }
 
@@ -96,7 +165,7 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
     const code = body?.error?.code;
 
     // Created, or already has a wedding (one per account): show it.
-    if (response.status === 201 || code === "WEDDING_EXISTS") {
+    if (!edit && (response.status === 201 || code === "WEDDING_EXISTS")) {
       submittedFormRef.current = form;
       router.push("/welcome");
       return; // stay "pending" until /welcome shows
@@ -107,7 +176,7 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
     }
 
     if (code === "VALIDATION_FAILED") {
-      const found: FieldErrors<Field, WeddingErrorKey> = {};
+      const found: FieldErrors<WeddingField, WeddingErrorKey> = {};
       for (const detail of body?.error?.details ?? []) {
         const field = FIELDS.find((name) => name === detail.path);
         const key = detail.message;
@@ -121,6 +190,8 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
     }
     setPending(false);
   }
+
+  const initial = edit?.initialValues;
 
   return (
     <form
@@ -137,6 +208,7 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
         autoComplete="off"
         maxLength={COUPLE_NAME_MAX}
         required
+        defaultValue={initial?.brideName}
         hint={t("fields.nameHint")}
         error={errorFor("brideName")}
       />
@@ -148,6 +220,7 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
         autoComplete="off"
         maxLength={COUPLE_NAME_MAX}
         required
+        defaultValue={initial?.groomName}
         hint={t("fields.nameHint")}
         error={errorFor("groomName")}
       />
@@ -159,6 +232,7 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
         min={minDate}
         max={maxDate}
         required
+        defaultValue={initial?.weddingDate}
         hint={t("fields.weddingDateHint")}
         error={errorFor("weddingDate")}
       />
@@ -169,6 +243,7 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
         placeholder={t("fields.cityPlaceholder")}
         autoComplete="address-level2"
         maxLength={WEDDING_CITY_MAX}
+        defaultValue={initial?.city}
         hint={t("fields.cityHint")}
         error={errorFor("city")}
       />
@@ -185,12 +260,28 @@ export function WeddingForm({ minDate, maxDate }: WeddingFormProps) {
         </p>
       )}
 
-      <Button type="submit" disabled={pending} className={styles.submit}>
-        {pending ? t("submitting") : t("submit")}
-        {!pending && (
-          <ArrowRight aria-hidden="true" className={styles.submitIcon} />
-        )}
-      </Button>
+      {edit ? (
+        <div className={styles.editActions}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={edit.onCancel}
+            className={styles.cancel}
+          >
+            {t("edit.cancel")}
+          </Button>
+          <Button type="submit" disabled={pending} className={styles.save}>
+            {pending ? t("edit.saving") : t("edit.save")}
+          </Button>
+        </div>
+      ) : (
+        <Button type="submit" disabled={pending} className={styles.submit}>
+          {pending ? t("submitting") : t("submit")}
+          {!pending && (
+            <ArrowRight aria-hidden="true" className={styles.submitIcon} />
+          )}
+        </Button>
+      )}
     </form>
   );
 }

@@ -1,13 +1,39 @@
 @reference "../../../app/globals.css";
 
 .shell {
-  @apply flex min-h-dvh flex-col items-center gap-10 bg-muted px-5 py-8 sm:py-12;
+  @apply flex min-h-dvh flex-col bg-muted;
 }
 
+/* Full-width sticky bar; the account menu panel is positioned against it. */
 .header {
-  @apply flex w-full max-w-120 justify-center;
+  @apply sticky top-0 z-40 w-full border-b border-border bg-muted/95 backdrop-blur-md;
+}
+
+.headerInner {
+  @apply relative mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-4 px-5 md:h-20 lg:px-12;
+}
+
+.account {
+  @apply flex items-center gap-3;
+}
+
+.avatar {
+  @apply flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-background text-base font-semibold text-primary shadow-sm;
+}
+
+.srOnly {
+  @apply sr-only;
+}
+
+.desktopLogout {
+  @apply max-md:hidden;
+}
+
+/* Overrides the logout pill: compact for the header. */
+.logout {
+  @apply h-10 rounded-full px-5 text-sm font-semibold shadow-sm hover:bg-primary-hover;
 }
 
 .main {
-  @apply flex w-full max-w-120 flex-col;
+  @apply mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-12 lg:py-14;
 }
