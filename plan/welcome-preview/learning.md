@@ -1,6 +1,6 @@
 # Welcome Preview — What Was Built
 
-Status: built 2026-11-28 (D1–D9), manually verified 2026-11-28; QA fix F1 made and verified 2026-11-29; QA fix F2 made 2026-11-29; review issues 1 and 4 fixed 2026-11-29; all verified 2026-11-29, waiting for QA.
+Status: built and tested 2026-11-29 (D1–D9, QA Q1–Q9, review R1–R3). Known and accepted: the 29 February upper date limit, `deleting` weddings vs the one-per-account check, closing the dialog while a save runs, and the "saved" announcement timing.
 Spec: [features/FEAT-004-welcome-preview.md](../../features/FEAT-004-welcome-preview.md) · Onboarding notes: [../wedding-onboarding/learning.md](../wedding-onboarding/learning.md)
 
 ## Key ideas (in brief)

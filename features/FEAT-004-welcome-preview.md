@@ -2,7 +2,7 @@
 
 | Field    | Value                                                   |
 | -------- | ------------------------------------------------------- |
-| Status   | Approved                                                |
+| Status   | Done                                                    |
 | Priority | Must                                                    |
 | Effort   | M                                                       |
 | PRD      | §5.2 FR-2.1, flow A step 2; API Design §3.2 `PATCH {w}` |
@@ -226,9 +226,9 @@ city) and let them fix the details in place.
 
 ## 8. Review
 
-- [ ] R1 Folder rules and dependency direction respected (`CLAUDE.md`)
-- [ ] R2 Security: membership checked for the path's `weddingId`, Zod on params + body, errors use codes
-- [ ] R3 No Tailwind utilities in JSX; strings in `messages/en.json`
+- [x] R1 Folder rules and dependency direction respected (`CLAUDE.md`)
+- [x] R2 Security: membership checked for the path's `weddingId`, Zod on params + body, errors use codes
+- [x] R3 No Tailwind utilities in JSX; strings in `messages/en.json`
 
 ## 9. Learning notes
 

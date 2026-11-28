@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 28 Nov 2026 · Branch: `dev`_
+_Last updated: 29 Nov 2026 · Branch: `dev`_
 
 ## Features
 
@@ -9,7 +9,7 @@ _Last updated: 28 Nov 2026 · Branch: `dev`_
 | 1   | Landing page       | —                                                                                  | ✅ Done (leftovers in Auth Step 0)                               |
 | 2   | Authentication     | [plan/authentication.md](plan/authentication.md)                                   | 🔄 Sign-up, login, `/welcome`, logout built — next: forgot/reset |
 | 3   | Wedding onboarding | [features/FEAT-003-wedding-onboarding.md](features/FEAT-003-wedding-onboarding.md) | 🔄 In progress                                                   |
-| 4   | Welcome preview    | [features/FEAT-004-welcome-preview.md](features/FEAT-004-welcome-preview.md)       | 🔄 QA approved 29 Nov — review open (🟡1, 🟡2)                               |
+| 4   | Welcome preview    | [features/FEAT-004-welcome-preview.md](features/FEAT-004-welcome-preview.md)       | ✅ Done 29 Nov (review 🟡1, 🟡2 accepted)                               |
 
 ---
 
