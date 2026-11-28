@@ -303,5 +303,46 @@
       "loggingOut": "Logging out…",
       "loading": "Loading your account…"
     }
+  },
+  "Onboarding": {
+    "metaTitle": "Create your wedding — Make My Marriage",
+    "title": "Let's set up your wedding",
+    "subtitle": "Start with the basics. You can add events, photos and guests later.",
+    "loading": "Loading…",
+    "fields": {
+      "brideName": "Bride's name",
+      "brideNamePlaceholder": "e.g. Anu",
+      "groomName": "Groom's name",
+      "groomNamePlaceholder": "e.g. Ajith",
+      "nameHint": "English letters only",
+      "weddingDate": "Wedding date",
+      "weddingDateHint": "The day of the main ceremony (muhurtham)",
+      "city": "City or town (optional)",
+      "cityPlaceholder": "e.g. Kochi",
+      "cityHint": "Where the wedding takes place"
+    },
+    "submit": "Create wedding",
+    "submitting": "Creating wedding…",
+    "errors": {
+      "nameRequired": "Enter a name",
+      "nameTooLong": "Use 60 characters or fewer",
+      "nameInvalid": "Use English letters only (spaces, full stops, apostrophes and hyphens are fine)",
+      "dateRequired": "Choose the wedding date",
+      "dateInvalid": "Enter a valid date",
+      "datePast": "Choose today or a later date",
+      "dateTooFar": "Choose a date within the next 3 years",
+      "cityTooLong": "Use 60 characters or fewer",
+      "cityInvalid": "Use English letters only (spaces, commas, full stops, apostrophes and hyphens are fine)",
+      "generic": "Something went wrong. Please try again."
+    },
+    "card": {
+      "title": "Your wedding",
+      "couple": "Couple",
+      "coupleNames": "{bride} & {groom}",
+      "date": "Wedding date",
+      "city": "City",
+      "website": "Website address",
+      "websiteNote": "Your website isn't live yet. You can change this address later."
+    }
   }
 }

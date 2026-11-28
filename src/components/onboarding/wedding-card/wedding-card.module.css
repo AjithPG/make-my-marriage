@@ -1,0 +1,34 @@
+@reference "../../../app/globals.css";
+
+.card {
+  @apply flex flex-col gap-3;
+}
+
+.title {
+  @apply font-serif text-xl font-normal text-foreground;
+}
+
+.details {
+  @apply flex flex-col divide-y divide-border rounded-xl border border-border;
+}
+
+.detail {
+  @apply flex flex-col gap-1 px-4 py-3;
+}
+
+.detailLabel {
+  @apply text-sm font-medium text-muted-foreground;
+}
+
+.detailValue {
+  @apply text-base font-medium break-words text-foreground;
+}
+
+/* Long slugs wrap anywhere instead of overflowing on phones. */
+.website {
+  @apply text-base font-medium break-all text-primary;
+}
+
+.note {
+  @apply text-sm text-muted-foreground;
+}

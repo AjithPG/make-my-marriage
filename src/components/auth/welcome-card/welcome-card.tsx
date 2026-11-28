@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { LogoutButton } from "../logout-button/logout-button";
 import styles from "./welcome-card.module.css";
@@ -5,10 +6,12 @@ import styles from "./welcome-card.module.css";
 type WelcomeCardProps = {
   name: string;
   email: string;
+  /** Extra content under the account details, e.g. the wedding card. */
+  children?: ReactNode;
 };
 
 /** Shown after login: who is logged in, and a way to log out. */
-export async function WelcomeCard({ name, email }: WelcomeCardProps) {
+export async function WelcomeCard({ name, email, children }: WelcomeCardProps) {
   const t = await getTranslations("Auth.welcome");
   return (
     <section className={styles.card} aria-labelledby="welcome-title">
@@ -29,6 +32,8 @@ export async function WelcomeCard({ name, email }: WelcomeCardProps) {
           <dd className={styles.detailValue}>{email}</dd>
         </div>
       </dl>
+
+      {children}
 
       <p className={styles.note}>{t("comingSoon")}</p>
 

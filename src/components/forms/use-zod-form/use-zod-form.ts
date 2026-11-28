@@ -2,23 +2,27 @@
 
 import { useState, type FormEvent } from "react";
 import type { z } from "zod";
-import type { AuthErrorKey } from "@/modules/auth/auth.schemas";
 
-export type FieldErrors<F extends string> = Partial<Record<F, AuthErrorKey>>;
+/** Field → error key (a key into the form's `errors` messages, e.g. `Auth.errors`). */
+export type FieldErrors<F extends string, K extends string = string> = Partial<
+  Record<F, K>
+>;
 
 /**
- * Validation for the auth forms with the shared Zod schema.
+ * Client-side validation with a shared Zod schema (`<module>.schemas.ts`).
+ * Error messages in the schema are keys (e.g. `AuthErrorKey`), not display text.
  * - Validates on submit; after the first submit, re-validates as the user types
  *   (which also clears errors that came from the server).
  * - Keeps the first error per field (a key into `Auth.errors`).
  * - On errors, moves focus to the first invalid field in form order.
  * - `showErrors()` puts server errors (e.g. `emailTaken`) under their fields.
  */
-export function useAuthForm<S extends z.ZodObject, F extends string>(
-  schema: S,
-  fields: readonly F[],
-) {
-  const [errors, setErrors] = useState<FieldErrors<F>>({});
+export function useZodForm<
+  S extends z.ZodObject,
+  F extends string,
+  K extends string = string,
+>(schema: S, fields: readonly F[]) {
+  const [errors, setErrors] = useState<FieldErrors<F, K>>({});
   const [submitted, setSubmitted] = useState(false);
 
   function validate(form: HTMLFormElement) {
@@ -28,19 +32,22 @@ export function useAuthForm<S extends z.ZodObject, F extends string>(
     );
     const result = schema.safeParse(values);
     if (result.success) {
-      return { data: result.data, errors: {} as FieldErrors<F> };
+      return { data: result.data, errors: {} as FieldErrors<F, K> };
     }
 
-    const found: FieldErrors<F> = {};
+    const found: FieldErrors<F, K> = {};
     for (const issue of result.error.issues) {
       const field = issue.path[0] as F;
-      found[field] ??= issue.message as AuthErrorKey;
+      found[field] ??= issue.message as K;
     }
     return { data: null, errors: found };
   }
 
   /** Shows `found` and focuses the first field that has an error. Returns false if there were none. */
-  function showErrors(form: HTMLFormElement, found: FieldErrors<F>): boolean {
+  function showErrors(
+    form: HTMLFormElement,
+    found: FieldErrors<F, K>,
+  ): boolean {
     setErrors(found);
     const firstInvalid = fields.find((field) => found[field]);
     if (!firstInvalid) return false;

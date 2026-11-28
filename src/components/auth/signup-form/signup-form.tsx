@@ -10,8 +10,11 @@ import {
   type AuthErrorKey,
   type SignupInput,
 } from "@/modules/auth/auth.schemas";
-import { FormField } from "../form-field/form-field";
-import { useAuthForm, type FieldErrors } from "../use-auth-form/use-auth-form";
+import { FormField } from "@/components/forms/form-field/form-field";
+import {
+  useZodForm,
+  type FieldErrors,
+} from "@/components/forms/use-zod-form/use-zod-form";
 import styles from "./signup-form.module.css";
 
 const FIELDS = ["name", "email", "password"] as const;
@@ -30,7 +33,7 @@ type ApiError = {
 export function SignupForm() {
   const t = useTranslations("Auth");
   const router = useRouter();
-  const { errors, handleSubmit, handleChange, showErrors } = useAuthForm(
+  const { errors, handleSubmit, handleChange, showErrors } = useZodForm(
     signupSchema,
     FIELDS,
   );

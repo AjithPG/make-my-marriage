@@ -1,5 +1,5 @@
 import "server-only";
-import mongoose, { mongo } from "mongoose";
+import mongoose, { mongo, type ClientSession } from "mongoose";
 import { dbEnv } from "./env";
 
 /**
@@ -43,7 +43,28 @@ export async function connectDb(): Promise<typeof mongoose> {
   return cache.conn;
 }
 
-/** True for MongoDB's duplicate-key error (a unique index rejected the write). */
-export function isDuplicateKeyError(error: unknown): boolean {
-  return error instanceof mongo.MongoServerError && error.code === 11000;
+/**
+ * Runs `fn` in a multi-document transaction (Database Design §5). Every write
+ * inside must pass `{ session }`. Mongoose commits at the end, aborts if `fn`
+ * throws, and retries the whole callback on transient errors (e.g. write conflicts).
+ */
+export async function withTransaction<T>(
+  fn: (session: ClientSession) => Promise<T>,
+): Promise<T> {
+  const { connection } = await connectDb();
+  return connection.transaction(fn);
+}
+
+/**
+ * True for MongoDB's duplicate-key error (a unique index rejected the write).
+ * With `field`, only when that field is part of the rejecting index, so callers
+ * can tell e.g. a taken slug from a second wedding by the same user.
+ */
+export function isDuplicateKeyError(error: unknown, field?: string): boolean {
+  if (!(error instanceof mongo.MongoServerError) || error.code !== 11000) {
+    return false;
+  }
+  if (!field) return true;
+  const keyPattern = error.keyPattern as Record<string, unknown> | undefined;
+  return keyPattern !== undefined && field in keyPattern;
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { connection } from "next/server";
 import { z } from "zod";
+import { getSession, type CurrentUser } from "@/modules/auth/session";
 import { appEnv } from "./env";
 import { AppError, isAppError, type ErrorDetail } from "./errors";
 
@@ -13,21 +14,28 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 type Schema = z.ZodType;
 type Infer<S> = S extends Schema ? z.infer<S> : undefined;
 
+/** `"user"`: a logged-in user is required (401 UNAUTHENTICATED otherwise). */
+type AuthMode = "user" | undefined;
+
 export interface HandlerConfig<
   B extends Schema | undefined,
   Q extends Schema | undefined,
   P extends Schema | undefined,
+  A extends AuthMode,
 > {
   body?: B;
   query?: Q;
   params?: P;
+  auth?: A;
 }
 
-export interface HandlerContext<B, Q, P> {
+export interface HandlerContext<B, Q, P, U> {
   req: Request;
   body: B;
   query: Q;
   params: P;
+  /** The logged-in user with `auth: "user"`; `null` otherwise. */
+  user: U;
   requestId: string;
 }
 
@@ -38,16 +46,25 @@ interface RouteContext {
 
 /**
  * Wraps every route handler (System Design §3):
- * Origin check on non-GET, Zod validation of body/query/params,
- * AppError → error JSON, X-Request-Id and Cache-Control: no-store.
+ * Origin check on non-GET, session check with `auth: "user"`, Zod validation
+ * of body/query/params, AppError → error JSON, X-Request-Id and
+ * Cache-Control: no-store.
  */
 export function handler<
   B extends Schema | undefined = undefined,
   Q extends Schema | undefined = undefined,
   P extends Schema | undefined = undefined,
+  A extends AuthMode = undefined,
 >(
-  config: HandlerConfig<B, Q, P>,
-  fn: (ctx: HandlerContext<Infer<B>, Infer<Q>, Infer<P>>) => Promise<Response>,
+  config: HandlerConfig<B, Q, P, A>,
+  fn: (
+    ctx: HandlerContext<
+      Infer<B>,
+      Infer<Q>,
+      Infer<P>,
+      A extends "user" ? CurrentUser : null
+    >,
+  ) => Promise<Response>,
 ) {
   return async (req: Request, routeCtx?: RouteContext): Promise<Response> => {
     // API responses are never prerendered or cached.
@@ -57,6 +74,9 @@ export function handler<
     let response: Response;
     try {
       if (!SAFE_METHODS.has(req.method)) assertSameOrigin(req);
+
+      // Before validation, so a logged-out caller gets 401, not 400.
+      const user = config.auth === "user" ? await requireUser() : null;
 
       const body = (
         config.body ? parse(config.body, await readJson(req)) : undefined
@@ -75,7 +95,14 @@ export function handler<
           : undefined
       ) as Infer<P>;
 
-      response = await fn({ req, body, query, params, requestId });
+      response = await fn({
+        req,
+        body,
+        query,
+        params,
+        user: user as A extends "user" ? CurrentUser : null,
+        requestId,
+      });
     } catch (error) {
       response = errorResponse(error, requestId);
     }
@@ -114,6 +141,14 @@ export function clientIp(req: Request): string {
 }
 
 // ---------- internals ----------
+
+async function requireUser(): Promise<CurrentUser> {
+  const session = await getSession();
+  if (!session) {
+    throw new AppError("UNAUTHENTICATED", "Log in to continue.");
+  }
+  return session.user;
+}
 
 function assertSameOrigin(req: Request): void {
   const origin = req.headers.get("origin");

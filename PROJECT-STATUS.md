@@ -1,13 +1,43 @@
 # Project Status
 
-_Last updated: 20 Nov 2026 · Branch: `dev`_
+_Last updated: 22 Nov 2026 · Branch: `dev`_
 
 ## Features
 
-| #   | Feature        | Plan                                             | Status                                                           |
-| --- | -------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
-| 1   | Landing page   | —                                                | ✅ Done (leftovers in Auth Step 0)                               |
-| 2   | Authentication | [plan/authentication.md](plan/authentication.md) | 🔄 Sign-up, login, `/welcome`, logout built — next: forgot/reset |
+| #   | Feature            | Plan                                                                               | Status                                                           |
+| --- | ------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Landing page       | —                                                                                  | ✅ Done (leftovers in Auth Step 0)                               |
+| 2   | Authentication     | [plan/authentication.md](plan/authentication.md)                                   | 🔄 Sign-up, login, `/welcome`, logout built — next: forgot/reset |
+| 3   | Wedding onboarding | [features/FEAT-003-wedding-onboarding.md](features/FEAT-003-wedding-onboarding.md) | 🔄 In progress                                                   |
+
+---
+
+## 3. Wedding onboarding
+
+_Goal: after login, a user with no wedding creates one (bride, groom, date, optional city). One wedding per account. Plan: [FEAT-003](features/FEAT-003-wedding-onboarding.md)_
+
+### Develop
+
+- ✅ D1 `UNAUTHENTICATED` + `WEDDING_EXISTS` error codes; `withTransaction()`
+- ✅ D2 `handler({ auth: "user" })` + `ctx.user` (also ticks Auth Step 6)
+- ✅ D3 Wedding + membership models; migration `wedding-indexes`; `npm run migrate` (applied 21 Nov)
+- ✅ D4 `weddings.schemas.ts` (names, date range) + `slug.ts`
+- ✅ D5 `createWedding()` and `getMyWedding()`
+- ✅ D6 `POST /api/weddings`
+- ✅ D7 `/onboarding` page + wedding form + `Onboarding` strings
+- ✅ D8 `/welcome` redirect + wedding card
+- ✅ D9 Typecheck + build pass
+- ✅ D10 Optional wedding city (form, API, `weddings.city`, `/welcome` card) — added 22 Nov
+
+### QA
+
+- ⬜ Q1 Browser: login → `/onboarding` → create → `/welcome` card
+- ⬜ Q2 Atlas: wedding + membership documents
+- ⬜ Q3 `curl`: 409 on second create; `-2` slug on clash
+- ⬜ Q4 `curl`: bad names / dates / extra field → 400
+- ⬜ Q5 `curl`: 401 without cookie; 403 wrong Origin
+- ⬜ Q6 Accessibility: keyboard, focus, mobile, zoom
+- ⬜ Q7 City: optional, tidied, invalid → 400
 
 ---
 
@@ -103,8 +133,8 @@ _Goal: sign up, log in, log out, forgot/reset password, welcome screen. Plan: [p
 
 ### Step 6 — `handler()` gets sessions
 
-- ⬜ `auth: "user"` option + `ctx.user`
-- ⬜ 401 `UNAUTHENTICATED` without a session
+- ✅ `auth: "user"` option + `ctx.user` (FEAT-003 D2)
+- ✅ 401 `UNAUTHENTICATED` without a session (FEAT-003 D2)
 
 ### Step 7 — Endpoints
 

@@ -6,9 +6,9 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { loginSchema, type LoginInput } from "@/modules/auth/auth.schemas";
-import { FormField } from "../form-field/form-field";
+import { FormField } from "@/components/forms/form-field/form-field";
 import { SIGNED_UP_EMAIL_KEY } from "../signup-form/signup-form";
-import { useAuthForm } from "../use-auth-form/use-auth-form";
+import { useZodForm } from "@/components/forms/use-zod-form/use-zod-form";
 import styles from "./login-form.module.css";
 
 const FIELDS = ["email", "password"] as const;
@@ -18,7 +18,7 @@ type ApiError = { error?: { code?: string } };
 export function LoginForm() {
   const t = useTranslations("Auth");
   const router = useRouter();
-  const { errors, handleSubmit, handleChange } = useAuthForm(
+  const { errors, handleSubmit, handleChange } = useZodForm(
     loginSchema,
     FIELDS,
   );
