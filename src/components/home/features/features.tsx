@@ -158,7 +158,9 @@ export async function Features() {
                   ) : (
                     <span className={styles.todoOpenIcon} />
                   )}
-                  <span className={done ? styles.todoTextDone : styles.todoText}>
+                  <span
+                    className={done ? styles.todoTextDone : styles.todoText}
+                  >
                     {t(`todos.${key}`)}
                   </span>
                 </div>

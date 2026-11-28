@@ -13,7 +13,10 @@ export async function FamilyRoles() {
   const t = await getTranslations("Landing.family");
 
   return (
-    <section className={styles.familyRoles} aria-labelledby="family-roles-title">
+    <section
+      className={styles.familyRoles}
+      aria-labelledby="family-roles-title"
+    >
       <div className={styles.sectionInner}>
         <SectionHeading
           id="family-roles-title"
@@ -29,7 +32,9 @@ export async function FamilyRoles() {
             return (
               <li key={key} className={styles.memberCard}>
                 <span
-                  className={isAdmin ? styles.avatarAdmin : styles.avatarManager}
+                  className={
+                    isAdmin ? styles.avatarAdmin : styles.avatarManager
+                  }
                   aria-hidden="true"
                 >
                   {t(key).charAt(0)}
@@ -37,7 +42,9 @@ export async function FamilyRoles() {
                 <div className={styles.memberInfo}>
                   <p className={styles.memberName}>{t(key)}</p>
                   <span
-                    className={isAdmin ? styles.roleBadgeAdmin : styles.roleBadgeManager}
+                    className={
+                      isAdmin ? styles.roleBadgeAdmin : styles.roleBadgeManager
+                    }
                   >
                     {t(role)}
                   </span>

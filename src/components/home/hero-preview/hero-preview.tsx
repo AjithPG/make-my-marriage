@@ -71,7 +71,10 @@ export async function HeroPreview() {
       <div className={styles.whatsappCard}>
         <div className={styles.whatsappHeader}>
           <span className={styles.whatsappBadge}>
-            <MessageCircle className={styles.whatsappIcon} fill="currentColor" />
+            <MessageCircle
+              className={styles.whatsappIcon}
+              fill="currentColor"
+            />
           </span>
           <span className={styles.whatsappTitle}>{t("whatsappTitle")}</span>
         </div>

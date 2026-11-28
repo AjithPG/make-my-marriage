@@ -1,13 +1,13 @@
 # FEAT-XXX — <Feature name>
 
-| Field    | Value                                         |
-| -------- | --------------------------------------------- |
-| Status   | Draft / Approved / In progress / Done         |
-| Priority | Must / Should / Could / Won't (this release)  |
-| Effort   | S / M / L                                     |
-| PRD      | §5.x FR-x.x                                   |
-| Depends  | FEAT-YYY (or —)                               |
-| Created  | YYYY-MM-DD                                    |
+| Field    | Value                                        |
+| -------- | -------------------------------------------- |
+| Status   | Draft / Approved / In progress / Done        |
+| Priority | Must / Should / Could / Won't (this release) |
+| Effort   | S / M / L                                    |
+| PRD      | §5.x FR-x.x                                  |
+| Depends  | FEAT-YYY (or —)                              |
+| Created  | YYYY-MM-DD                                   |
 
 ## 1. Problem
 

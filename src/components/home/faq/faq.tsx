@@ -35,7 +35,11 @@ export async function Faq() {
           className={styles.questionList}
         >
           {QUESTIONS.map((key) => (
-            <AccordionItem key={key} value={key} className={styles.questionItem}>
+            <AccordionItem
+              key={key}
+              value={key}
+              className={styles.questionItem}
+            >
               <AccordionTrigger className={styles.questionTrigger}>
                 {t(`items.${key}.question`)}
               </AccordionTrigger>
